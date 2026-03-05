@@ -1,0 +1,1340 @@
+/* =====================================
+   ALGONIMO — VS Code Level Compiler UI
+   Updated: Glassy + Futuristic + Resizable
+   ===================================== */
+
+/* Modern Font */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
+/* =====================================
+   THEME TOKENS (Glassy Neon)
+===================================== */
+:root {
+    /* Backgrounds */
+    --bg1: #000510;
+    /* deeper navy */
+    --bg2: #00132a;
+    /* richer blue */
+    --bg-glow-1: rgba(0, 234, 255, 0.12);
+    --bg-glow-2: rgba(0, 140, 255, 0.12);
+
+    /* Surfaces */
+    --panel: rgba(255, 255, 255, 0.08);
+    --panel-strong: rgba(255, 255, 255, 0.12);
+    --panel-hover: rgba(255, 255, 255, 0.16);
+    --resizer-color: rgba(0, 234, 255, 0.5);
+
+    /* Borders & Text */
+    --border: rgba(255, 255, 255, 0.15);
+    --border-strong: rgba(255, 255, 255, 0.25);
+    --text: #e7fbff;
+    --muted: #b7d4db;
+
+    /* Accents */
+    --accent: #00eaff;
+    --accent-2: #29f5ff;
+    --accent-3: #6af7ff;
+
+    /* States */
+    --good: #9dffb0;
+    --bad: #ff6f7d;
+    --warn: #ffd37a;
+
+    /* Effects */
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-lg: 20px;
+    --blur: 16px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --accent-glow: 0 0 0.75rem rgba(0, 234, 255, 0.8), 0 0 2.2rem rgba(0, 234, 255, 0.35);
+
+    /* AI Vars from ai.css */
+    --ink: #eaf7ff;
+    --ink-dim: #b9c6d9;
+    --line: rgba(255, 255, 255, 0.14);
+    --neo-cyan: #22e7ff;
+    --neo-blue: #0094ff;
+
+    /* Terminal Themes */
+    --term-bg-matrix: #001000;
+    --term-text-matrix: #00ff41;
+    --term-bg-ubuntu: #300a24;
+    --term-text-ubuntu: #ffffff;
+}
+
+/* =====================================
+   BASE
+===================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+    margin: 0;
+    font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(1200px 800px at 10% -10%, var(--bg-glow-1) 0%, transparent 60%),
+        radial-gradient(1200px 800px at 100% 0%, var(--bg-glow-2) 0%, transparent 70%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    /* App appoach */
+}
+
+/* Glass (Crystal HUD Style) */
+.glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.005) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+/* Interactive Engagement */
+.glass:hover {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+    border-color: rgba(0, 234, 255, 0.3);
+    box-shadow: 0 10px 40px 0 rgba(0, 234, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Fallback if backdrop-filter unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+        background: rgba(10, 18, 30, 0.6);
+    }
+}
+
+/* Focus styles for accessibility */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+/* Scrollbar (WebKit) */
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(0, 234, 255, 0.55), rgba(0, 140, 255, 0.45));
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* =====================================
+   TOP BAR
+===================================== */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    margin: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand .logo {
+    font-family: 'Outfit', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(0, 234, 255, 0.4);
+    background: linear-gradient(to bottom, #fff, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand .subtitle {
+    opacity: .9;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    font-weight: 300;
+    margin-top: -2px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+/* =====================================
+   CONTROLS (Buttons, Selects)
+===================================== */
+.actions button,
+.actions select {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    transition: transform .08s ease, background .18s ease, box-shadow .18s ease, border-color .18s ease;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    min-height: 38px;
+}
+
+.actions button:hover,
+.actions select:hover {
+    background: var(--panel-strong);
+    border-color: var(--border-strong);
+}
+
+.actions button:active {
+    transform: translateY(1px) scale(0.995);
+}
+
+.actions button.primary {
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    color: #00141f;
+    font-weight: 700;
+    box-shadow: var(--accent-glow);
+    border: 1px solid transparent;
+}
+
+.actions button.toggle-btn {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.actions button.toggle-btn.active {
+    background: rgba(0, 234, 255, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 234, 255, 0.2);
+}
+
+.actions button.toggle-btn i {
+    margin-right: 5px;
+}
+
+.actions .divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    flex: 0 0 1px;
+}
+
+/* ALGONIMO Neon Dropdown */
+.icon-select {
+    appearance: none;
+    padding: 8px 36px 8px 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    background: rgba(0, 234, 255, 0.10);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 234, 255, 0.45);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    position: relative;
+}
+
+/* Custom arrow */
+.icon-select::-ms-expand {
+    display: none;
+}
+
+.icon-select {
+    background-image: url("data:image/svg+xml;utf8,<svg fill='cyan' width='14' height='14' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+}
+
+/* =====================================
+   LAYOUT GRID (COMPILER)
+===================================== */
+.layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 340px;
+    grid-template-rows: minmax(0, calc(100dvh - 105px));
+    gap: 12px;
+    padding: 0 12px 12px 12px;
+    height: 100%;
+}
+
+/* =====================================
+   EXPLORER & SEARCH
+===================================== */
+.explorer {
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    /* + search bar */
+}
+
+.explorer-head {
+    padding: 11px 12px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-family: 'Outfit';
+    color: var(--accent-2);
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.00));
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
+}
+
+.explorer-search {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.explorer-search input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.explorer-search input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.file-list {
+    padding: 6px;
+    margin: 0;
+    list-style: none;
+    overflow: auto;
+}
+
+.file-list li {
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .18s ease, transform .06s ease, box-shadow .18s ease;
+    border: 1px solid transparent;
+}
+
+.file-list li.active {
+    background: var(--panel-strong);
+    border-color: var(--border);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.file-list li:hover {
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.file-list .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* =====================================
+   EDITOR
+===================================== */
+.editor-zone {
+    display: grid;
+    grid-template-rows: 45px 1fr;
+    overflow: hidden;
+}
+
+/* SINGLE FILE HEADER (Replaces Tabs) */
+.active-file-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.00));
+    border-bottom: 1px solid var(--border);
+}
+
+.fname-display {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+}
+
+.cancel-btn {
+    background: transparent !important;
+    border: 1px solid var(--border);
+    color: var(--bad) !important;
+    font-size: 12px;
+    padding: 4px 10px !important;
+    min-height: unset !important;
+    border-radius: 6px;
+    opacity: 0.8;
+}
+
+.cancel-btn:hover {
+    opacity: 1;
+    background: rgba(255, 111, 125, 0.1) !important;
+    border-color: var(--bad);
+}
+
+/* Old Tabs (hidden/removed) logic handled by html change */
+.tabs {
+    display: none;
+}
+
+.monaco-host {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* =====================================
+   RIGHT PANEL
+===================================== */
+.right-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.terminal-container {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 40px 1fr;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    margin-top: 5px;
+}
+
+.terminal-tabs {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--border);
+    padding: 0 10px;
+    gap: 5px;
+}
+
+.t-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 8px 15px;
+    font-size: 11px;
+    font-family: 'Outfit';
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.t-tab:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.t-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(0, 234, 255, 0.05);
+}
+
+.t-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.terminal-body {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.t-pane {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.t-pane.active {
+    display: flex;
+}
+
+#stdin {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    resize: none;
+    background: transparent;
+    color: var(--accent-3);
+    border: none;
+    font-family: 'Outfit', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 15px;
+    line-height: 1.6;
+    font-size: 14px;
+    outline: none;
+}
+
+.io {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 15px;
+    white-space: pre-wrap;
+    background: transparent;
+    border: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Colors */
+#stdout {
+    color: var(--good);
+}
+
+/* Terminal Themes Application */
+.term-matrix #stdout,
+.term-matrix #stderr,
+.term-matrix #stdin {
+    background: var(--term-bg-matrix) !important;
+    color: var(--term-text-matrix) !important;
+    font-family: 'Courier New', Courier, monospace;
+    text-shadow: 0 0 5px var(--term-text-matrix);
+}
+
+.term-matrix .panel-title {
+    color: var(--term-text-matrix);
+}
+
+.term-ubuntu #stdout,
+.term-ubuntu #stderr,
+.term-ubuntu #stdin {
+    background: var(--term-bg-ubuntu) !important;
+    color: var(--term-text-ubuntu) !important;
+}
+
+.magic-btn {
+    background: linear-gradient(135deg, #ff00c8, #7000ff);
+    border: none;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    animation: magic-glow 2s infinite ease-in-out;
+}
+
+@keyframes magic-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px #ff00c8;
+    }
+
+    50% {
+        box-shadow: 0 0 15px #7000ff;
+    }
+}
+
+/* =====================================
+   DEBUGGING
+===================================== */
+.debug-line {
+    background: rgba(255, 255, 0, 0.25) !important;
+}
+
+.breakpoint {
+    width: 12px;
+    height: 12px;
+    background: #ff0033;
+    border-radius: 50%;
+    margin-left: 4px;
+    box-shadow: 0 0 12px rgba(255, 0, 51, 0.6);
+}
+
+.active-debug {
+    background: var(--warn) !important;
+    color: #000 !important;
+    box-shadow: 0 0 10px var(--warn);
+}
+
+/* Real Breakpoints */
+.monaco-breakpoint {
+    background: #ff0033;
+    border-radius: 50%;
+    width: 12px !important;
+    height: 12px !important;
+    left: 4px !important;
+    box-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
+}
+
+/* CodeLens Injection hints */
+.codelens-hint {
+    color: var(--muted);
+    font-size: 11px;
+    font-style: italic;
+    cursor: pointer;
+    margin-right: 15px;
+}
+
+.codelens-hint:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+/* ============================================================
+   AI CHAT STYLES (Merged & Scoped)
+============================================================ */
+
+/* PANELS */
+#ai-panel {
+    /* Initialize width, controlled by JS mainly */
+    width: 350px;
+    min-width: 280px;
+    max-width: 50vw;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(180deg, rgba(0, 5, 16, 0.3) 0%, rgba(0, 5, 16, 0.1) 100%);
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 10;
+    animation: fadeIn 0.6s ease-out;
+    transition: width 0.1s linear, box-shadow 0.3s ease;
+    /* transition for hover effect */
+}
+
+#ai-panel:hover {
+    box-shadow: -5px 0 30px rgba(0, 234, 255, 0.15);
+    /* Glow from left */
+    border-left-color: rgba(0, 234, 255, 0.4);
+}
+
+#compiler-panel {
+    flex: 1;
+    min-width: 400px;
+    /* Ensure compiler doesn't disappear */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    animation: fadeIn 0.6s ease-out 0.1s backwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADER */
+.ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem;
+    flex-shrink: 0;
+}
+
+
+
+.ai-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #eaf7ff;
+    text-shadow:
+        0 0 12px rgba(34, 231, 255, 0.18),
+        0 0 22px rgba(34, 231, 255, 0.10);
+    margin: 0;
+}
+
+/* NEW AI ACTIONS TOOLBAR */
+.ai-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.ai-actions button {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.ai-actions button:hover {
+    background: var(--panel-hover);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 234, 255, 0.2);
+}
+
+
+/* CHAT AREA - Scoped for Sidebar */
+.chat-container {
+    width: 100%;
+    flex: 1;
+    padding: 1rem;
+    margin: 0;
+    overflow: hidden;
+    /* handled by chat-box */
+    display: flex;
+    flex-direction: column;
+}
+
+/* CLEAN CHAT BOX */
+.chat-box {
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(12, 18, 28, 0.3);
+    /* lighter for layers */
+    backdrop-filter: blur(4px);
+    /* Use flex-grow instead of max-height/calc */
+    flex: 1;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    margin-bottom: 70px;
+    /* Space for input dock */
+}
+
+/* Scrollbar */
+.chat-box::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-box::-webkit-scrollbar-thumb {
+    background: rgba(34, 231, 255, 0.25);
+    border-radius: 10px;
+}
+
+/* MESSAGES */
+.message {
+    display: flex;
+    margin-bottom: 1rem;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.bot {
+    justify-content: flex-start;
+}
+
+.bubble {
+    max-width: 85%;
+    padding: 0.8rem 1rem;
+    border-radius: 14px;
+    line-height: 1.5;
+    font-size: 0.9rem;
+    position: relative;
+    transition: none !important;
+}
+
+.bubble:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.message.bot .bubble {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #e9f8ff;
+}
+
+.message.user .bubble {
+    background: linear-gradient(135deg, #00b2ff, #0073ff);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+
+/* Code Block */
+.bubble pre {
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 8px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 5px 0;
+    position: relative;
+}
+
+/* ACTION BUTTONS ON MESSAGE (Copy / Type) */
+.msg-actions {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: flex;
+    gap: 5px;
+}
+
+.msg-btn {
+    background: rgba(34, 231, 255, 0.25);
+    border: 1px solid rgba(34, 231, 255, 0.45);
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .7rem;
+    color: #c9f5ff;
+}
+
+.msg-btn:hover {
+    background: rgba(34, 231, 255, 0.45);
+}
+
+
+.bubble code:not(pre code) {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+/* Typing Dots */
+.typing-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.typing-dots span {
+    width: 5px;
+    height: 5px;
+    background: #bfefff;
+    border-radius: 50%;
+    animation: dotJump 1.2s infinite ease-in-out;
+}
+
+@keyframes dotJump {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* CHAT OPTIONS (Removed old class) */
+
+/* MODERN INPUT DOCK */
+.input-dock {
+    position: relative;
+    margin: 0 1rem 1rem 1rem;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(40, 44, 52, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.input-dock:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(0, 234, 255, 0.2);
+}
+
+.input-dock input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 0.8rem 1.2rem;
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: 'Outfit', sans-serif;
+    outline: none;
+}
+
+.input-dock button {
+    width: 42px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.input-dock button#sendBtn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #000;
+    border: none;
+}
+
+.input-dock button:hover {
+    transform: scale(1.1);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.input-dock button#sendBtn:hover {
+    box-shadow: 0 0 15px var(--accent);
+    color: #000;
+}
+
+.input-dock button i {
+    font-size: 1.1rem;
+}
+
+@keyframes voice-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 111, 125, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 111, 125, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 111, 125, 0);
+    }
+}
+
+.input-dock button.recording {
+    color: var(--bad) !important;
+    border-color: var(--bad) !important;
+    animation: voice-pulse 1.5s infinite;
+}
+
+
+/* ============================================================
+   MERGED APP LAYOUT
+============================================================ */
+#app-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* PANEL RESIZER */
+#resizer {
+    width: 5px;
+    background: transparent;
+    cursor: col-resize;
+    transition: background 0.2s;
+    z-index: 50;
+    flex-shrink: 0;
+}
+
+#resizer:hover,
+#resizer.resizing {
+    background: var(--resizer-color);
+}
+
+/* MODAL STYLES */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    z-index: 999;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.2s;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal {
+    width: 90%;
+    max-width: 400px;
+    background: #0b121f;
+    background: rgba(11, 18, 31, 0.95);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 20px rgba(0, 234, 255, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+/* COMMAND PALETTE */
+.modal.palette {
+    max-width: 600px;
+    padding: 0;
+    overflow: hidden;
+    background: rgba(10, 15, 25, 0.95);
+}
+
+#paletteInput {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 15px 20px;
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-family: 'Outfit', sans-serif;
+}
+
+#paletteInput:focus {
+    outline: none;
+}
+
+.palette-results {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.palette-item {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    transition: background 0.2s;
+}
+
+.palette-item:hover,
+.palette-item.selected {
+    background: rgba(0, 234, 255, 0.1);
+}
+
+.palette-item .cmd-name {
+    font-weight: 500;
+}
+
+.palette-item .cmd-shortcut {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+/* Proactive AI Breathe Effect */
+.breathe {
+    animation: breathe-glow 3s infinite ease-in-out;
+    border: 1px solid rgba(0, 234, 255, 0.3) !important;
+}
+
+@keyframes breathe-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px rgba(0, 234, 255, 0.2);
+        border-color: rgba(0, 234, 255, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 15px rgba(0, 234, 255, 0.5);
+        border-color: rgba(0, 234, 255, 0.6);
+    }
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, var(--neo-cyan), var(--neo-blue));
+    color: #000;
+    font-weight: 700;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.primary-btn:hover {
+    transform: scale(1.05);
+}
+
+.primary-btn.success {
+    background: linear-gradient(135deg, #00ff88, #00ad5d);
+}
+
+.modal h3 {
+    font-family: 'Outfit';
+    margin: 0;
+    color: var(--accent-2);
+    text-align: center;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.form-group input,
+.form-group select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 0.5rem;
+}
+
+.modal-footer button {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.modal-footer button.primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-weight: 700;
+}
+
+
+/* Responsive Adjustments */
+@media (max-width: 900px) {
+    #app-container {
+        flex-direction: column;
+    }
+
+    #ai-panel {
+        width: 100% !important;
+        /* Force width reset */
+        height: 40vh;
+        min-height: 200px;
+        max-width: none;
+        max-height: 70vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+
+    #resizer {
+        width: 100%;
+        height: 5px;
+        cursor: row-resize;
+    }
+
+    #compiler-panel {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+    }
+
+    .layout {
+        /* Compiler internal layout adjustment for smaller vertical space */
+        grid-template-rows: minmax(0, 1fr);
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .explorer {
+        display: none;
+    }
+
+    /* Hide explorer on very small screens to save space */
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   AI SECTION POLISH
+============================================================ */
+
+/* Code Blocks in Chat */
+.code-wrapper {
+    background: #000914;
+    border: 1px solid rgba(0, 234, 255, 0.2);
+    border-radius: 8px;
+    margin: 10px 0;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.code-header {
+    background: rgba(0, 234, 255, 0.08);
+    /* slight cyan tint */
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    color: var(--neo-cyan);
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.5px;
+}
+
+/* Chat bubble buttons (Copy/Type/Speak) */
+.msg-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #eaf9ff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.msg-btn:hover {
+    background: rgba(0, 234, 255, 0.2);
+    border-color: var(--neo-cyan);
+    box-shadow: 0 0 8px rgba(0, 234, 255, 0.25);
+    transform: translateY(-1px);
+}
+
+/* Primary Action Button (Type Code) */
+.msg-btn.primary-btn {
+    background: linear-gradient(135deg, rgba(0, 234, 255, 0.2), rgba(0, 148, 255, 0.2));
+    border-color: rgba(0, 234, 255, 0.4);
+    color: #fff;
+    font-weight: 600;
+}
+
+.msg-btn.primary-btn:hover {
+    background: linear-gradient(135deg, rgba(0, 234, 255, 0.4), rgba(0, 148, 255, 0.4));
+}
+
+/* AI Header Actions (Save/Undo) */
+.ai-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.ai-actions button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-size: 1.1rem;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ai-actions button:hover {
+    color: var(--neo-cyan);
+    background: rgba(0, 234, 255, 0.1);
+    box-shadow: 0 0 12px rgba(0, 234, 255, 0.2);
+    transform: scale(1.1);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message.bot .bubble {
+    animation: fadeInUp 0.4s ease-out;
+}

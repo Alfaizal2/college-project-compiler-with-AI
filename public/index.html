@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>ALGONIMO Pro - Compiler & AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Monaco -->
+    <script>
+        window.require = {
+            paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs" }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.min.js"></script>
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+
+
+<body>
+    <!-- Background Particles -->
+    <canvas id="particleCanvas"
+        style="position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0.6; mix-blend-mode:screen;"></canvas>
+
+    <!-- App Wrapper for Split View -->
+    <div id="app-container" style="z-index:2; position:relative;">
+
+        <!-- COMPILER MAIN AREA -->
+        <main id="compiler-panel">
+            <!-- Top Bar -->
+            <header class="topbar glass">
+                <div class="brand">
+                    <div class="logo">ALGONIMO</div>
+                    <span class="subtitle">INTELLIGENT IDE</span>
+                </div>
+                <div class="actions">
+                    <button id="runBtn" class="primary">▶ Run</button>
+                    <button id="liveBtn" title="Auto-run mode" class="toggle-btn"><i class="fa-solid fa-bolt"></i>
+                        Live</button>
+                    <button id="stopBtn" disabled>⛔ Stop</button>
+                    <div class="divider"></div>
+                    <button id="newFileBtn" title="New File"><i class="fa-solid fa-file-circle-plus"></i></button>
+                    <button id="renameFileBtn" title="Rename File"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button id="deleteFileBtn" title="Delete File"><i class="fa-solid fa-trash"></i></button>
+                    <div class="divider"></div>
+                    <button id="saveBtn" title="Save Project"><i class="fa-solid fa-floppy-disk"></i></button>
+                    <button id="downloadProjectBtn" title="Download ZIP">⬇ Project</button>
+                    <div class="divider"></div>
+                    <button id="themeBtn" title="Toggle Theme">🌗</button>
+                    <button id="terminalThemeBtn" title="Terminal Theme">💻</button>
+                    <div class="divider"></div>
+                    <!-- Debug Toggles -->
+                    <button id="debugToggleBtn" title="Debug Mode">🐞</button>
+                    <button id="debugStepBtn" disabled title="Step Over">➡</button>
+                    <button id="debugStopBtn" disabled title="Stop Debug">⏹</button>
+                    <div class="divider"></div>
+                    <button id="paletteBtn" title="Command Palette (Ctrl+P)">⌨️</button>
+                </div>
+            </header>
+
+            <!-- Layout -->
+            <div class="layout">
+                <!-- Explorer -->
+                <aside class="explorer glass">
+                    <div class="explorer-head">
+                        <span>EXPLORER</span>
+                    </div>
+                    <div class="explorer-search">
+                        <input type="text" id="fileSearch" placeholder="Search files..." autocomplete="off" />
+                    </div>
+                    <ul id="fileList" class="file-list"></ul>
+                </aside>
+
+                <!-- Editor -->
+                <section class="editor-zone glass">
+                    <!-- Single Active File Header -->
+                    <div class="active-file-bar">
+                        <div class="file-info">
+                            <span id="activeFileName" class="fname-display">No File</span>
+                        </div>
+                        <button id="closeFileBtn" class="cancel-btn" title="Close File">Cancel ✕</button>
+                    </div>
+
+                    <div id="editor" class="monaco-host"></div>
+                </section>
+
+                <!-- Right Panel (Terminal) -->
+                <aside class="right-panel">
+                    <div class="terminal-container glass">
+                        <div class="terminal-tabs">
+                            <button class="t-tab active" data-target="stdin">Input</button>
+                            <button class="t-tab" data-target="stdout">Output</button>
+                            <button class="t-tab" data-target="stderr">Errors</button>
+                            <div class="t-actions">
+                                <span id="detectedLang" class="lang-tag">PLAIN</span>
+                                <button id="magicFixBtn" class="magic-btn" style="display:none;">✨ Fix</button>
+                            </div>
+                        </div>
+                        <div class="terminal-body">
+                            <div id="stdin-pane" class="t-pane active">
+                                <textarea id="stdin" spellcheck="false"
+                                    placeholder="Enter program input here..."></textarea>
+                            </div>
+                            <div id="stdout-pane" class="t-pane">
+                                <pre id="stdout" class="io"></pre>
+                            </div>
+                            <div id="stderr-pane" class="t-pane">
+                                <pre id="stderr" class="io"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- RESIZER HANDLE -->
+        <div id="resizer"></div>
+
+        <!-- AI SIDEBAR -->
+        <!-- AI SIDEBAR -->
+        <aside id="ai-panel" class="glass">
+            <header class="ai-header">
+                <div>
+                    <h1 class="ai-title">ALGONIMO <span style="color:var(--neo-cyan);">AI</span></h1>
+                    <p class="ai-subtitle" style="font-size:0.8rem; opacity:0.7;">Your Coding Mentor</p>
+                </div>
+                <!-- Professional Toolbar -->
+                <div class="ai-actions">
+                    <button id="stopTTSBtn" title="Stop/Pause Reading" style="display:none;"><i
+                            class="fa-solid fa-stop"></i></button>
+                    <button id="clearChatBtn" title="Clear Chat"><i class="fa-solid fa-broom"></i></button>
+                    <button id="downloadChatBtn" title="Save Conversation"><i
+                            class="fa-solid fa-file-export"></i></button>
+                </div>
+            </header>
+
+            <div class="chat-container">
+                <div id="chatBox" class="chat-box">
+                    <!-- Welcome Message -->
+                    <div class="message bot">
+                        <div class="bubble">
+                            <div style="font-weight:800; margin-bottom:5px;">👋 Welcome to ALGONIMO AI</div>
+                            <p>I’m your personal AI coding mentor. Ask me anything!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Removed old chat-options -->
+
+            <form id="chatForm" class="input-dock" autocomplete="off">
+                <button type="button" id="voiceBtn" class="voice-btn"><i class="fas fa-microphone"></i></button>
+                <input type="text" id="userInput" placeholder="Ask AI..." required />
+                <button type="submit" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </form>
+        </aside>
+
+        <!-- NEW/RENAME FILE MODAL -->
+        <div id="fileModal" class="modal-overlay hidden">
+            <div class="modal glass">
+                <h3 id="modalTitle">New File</h3>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>File Name</label>
+                        <input type="text" id="modalFileName" placeholder="e.g. main.py" />
+                    </div>
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select id="modalLangSelect"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="modalCancelBtn">Cancel</button>
+                    <button id="modalConfirmBtn" class="primary">Create</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMMAND PALETTE MODAL -->
+        <div id="paletteModal" class="modal-overlay hidden">
+            <div class="modal palette glass">
+                <input type="text" id="paletteInput" placeholder="Type a command or file name..." autocomplete="off" />
+                <div id="paletteResults" class="palette-results"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
